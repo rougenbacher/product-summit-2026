@@ -1107,15 +1107,9 @@ function renderListEntry(ev) {
   `).join("");
 
   let hotelHtml = "";
-  if (ev.hotel && ev.hotel.name) {
-    hotelHtml = `<div class="detail-group">
-      <h4>Hotel</h4>
-      <div><strong>${esc(ev.hotel.name)}</strong></div>
-      ${ev.hotel.address ? `<div>${esc(ev.hotel.address)}</div>` : ""}
-      ${ev.hotel.checkIn || ev.hotel.checkOut ? `<div>${formatDate(ev.hotel.checkIn)} — ${formatDate(ev.hotel.checkOut)}</div>` : ""}
-      ${ev.hotel.confirmationNumber ? `<div>Confirmation: ${esc(ev.hotel.confirmationNumber)}</div>` : ""}
-    </div>`;
-  }
+  hotelHtml += renderHotelDetail(ev.preHotel, "Before Summit Hotel");
+  hotelHtml += renderHotelDetail(ev.hotel, "Summit Hotel");
+  hotelHtml += renderHotelDetail(ev.postHotel, "After Summit Hotel");
 
   let ecHtml = "";
   if (ev.emergencyContact && ev.emergencyContact.name) {
@@ -1180,14 +1174,9 @@ function showPopover(ev, anchorEl) {
   `).join("");
 
   let hotelHtml = "";
-  if (ev.hotel && ev.hotel.name) {
-    hotelHtml = `<div class="popover-section">
-      <h4>Hotel</h4>
-      <div><strong>${esc(ev.hotel.name)}</strong></div>
-      ${ev.hotel.address ? `<div>${esc(ev.hotel.address)}</div>` : ""}
-      ${ev.hotel.checkIn || ev.hotel.checkOut ? `<div>${formatDate(ev.hotel.checkIn)} — ${formatDate(ev.hotel.checkOut)}</div>` : ""}
-    </div>`;
-  }
+  hotelHtml += renderHotelPopover(ev.preHotel, "Before Summit");
+  hotelHtml += renderHotelPopover(ev.hotel, "Summit Hotel");
+  hotelHtml += renderHotelPopover(ev.postHotel, "After Summit");
 
   content.innerHTML = `
     <h3>${esc(ev.memberName)}</h3>
@@ -1554,10 +1543,17 @@ function renderMembersList() {
     }
 
     let hotelInfo = "";
-    if (m.hotel && m.hotel.name) {
-      hotelInfo = `<br>Hotel: ${esc(m.hotel.name)}`;
-      if (m.hotel.checkIn && m.hotel.checkOut) {
-        hotelInfo += ` (${formatDate(m.hotel.checkIn)} — ${formatDate(m.hotel.checkOut)})`;
+    const hotels = [
+      { data: m.preHotel, label: "Pre" },
+      { data: m.hotel, label: "Hotel" },
+      { data: m.postHotel, label: "Post" },
+    ];
+    for (const h of hotels) {
+      if (h.data && h.data.name) {
+        hotelInfo += `<br>${h.label}: ${esc(h.data.name)}`;
+        if (h.data.checkIn && h.data.checkOut) {
+          hotelInfo += ` (${formatDate(h.data.checkIn)} — ${formatDate(h.data.checkOut)})`;
+        }
       }
     }
 
@@ -1591,6 +1587,27 @@ function renderMembersList() {
 // ============================================================
 // Utilities
 // ============================================================
+function renderHotelDetail(hotel, label) {
+  if (!hotel || !hotel.name) return "";
+  return `<div class="detail-group">
+    <h4>${esc(label)}</h4>
+    <div><strong>${esc(hotel.name)}</strong></div>
+    ${hotel.address ? `<div>${esc(hotel.address)}</div>` : ""}
+    ${hotel.checkIn || hotel.checkOut ? `<div>${formatDate(hotel.checkIn)} — ${formatDate(hotel.checkOut)}</div>` : ""}
+    ${hotel.confirmationNumber ? `<div>Confirmation: ${esc(hotel.confirmationNumber)}</div>` : ""}
+  </div>`;
+}
+
+function renderHotelPopover(hotel, label) {
+  if (!hotel || !hotel.name) return "";
+  return `<div class="popover-section">
+    <h4>${esc(label)}</h4>
+    <div><strong>${esc(hotel.name)}</strong></div>
+    ${hotel.address ? `<div>${esc(hotel.address)}</div>` : ""}
+    ${hotel.checkIn || hotel.checkOut ? `<div>${formatDate(hotel.checkIn)} — ${formatDate(hotel.checkOut)}</div>` : ""}
+  </div>`;
+}
+
 function esc(str) {
   const d = document.createElement("div");
   d.textContent = str || "";
