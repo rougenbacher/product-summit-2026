@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Summit — Travel Tracker</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green: #16a34a;
+  --green-light: #dcfce7;
+  --green-border: #86efac;
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+  --amber-border: #fcd34d;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --blue: #2563eb;
+  --blue-light: #dbeafe;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-800);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Password Gate */
+#password-gate {
+  position: fixed; inset: 0;
+  background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+
+.gate-card {
+  background: white;
+  border-radius: 12px;
+  padding: 48px 40px;
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.gate-card h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--gray-900);
+}
+
+.gate-card .subtitle {
+  color: var(--gray-500);
+  font-size: 0.875rem;
+  margin-bottom: 32px;
+}
+
+.gate-card input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.gate-card input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.gate-card button {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.gate-card button:hover { background: #1d4ed8; }
+
+.gate-error {
+  color: #dc2626;
+  font-size: 0.875rem;
+  margin-top: 12px;
+  display: none;
+}
+
+/* App Shell */
+#app { display: none; }
+
+.app-header {
+  background: white;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 16px 24px;
+  position: sticky; top: 0; z-index: 100;
+}
+
+.app-header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.app-header .subtitle {
+  font-size: 0.8rem;
+  color: var(--gray-500);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 0;
+  background: white;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 24px;
+}
+
+.tab-btn {
+  padding: 12px 20px;
+  border: none;
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--gray-500);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tab-btn:hover { color: var(--gray-700); }
+.tab-btn.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+}
+
+.tab-content { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+.tab-content.active { display: block; }
+
+/* Timeline */
+.timeline-wrapper { overflow-x: auto; }
+
+.timeline-grid {
+  display: grid;
+  gap: 16px;
+  min-width: fit-content;
+}
+
+.timeline-day {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 200px;
+}
+
+.timeline-day-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--gray-200);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--gray-700);
+}
+
+.timeline-day-header .day-name {
+  font-size: 0.75rem;
+  color: var(--gray-400);
+  font-weight: 400;
+}
+
+.timeline-events { padding: 8px; }
+
+.timeline-card {
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  position: relative;
+  border-left: 3px solid;
+  transition: box-shadow 0.15s;
+}
+
+.timeline-card:hover { box-shadow: var(--shadow-md); }
+
+.timeline-card.arriving {
+  background: var(--green-light);
+  border-left-color: var(--green);
+}
+
+.timeline-card.departing {
+  background: var(--amber-light);
+  border-left-color: var(--amber);
+}
+
+.timeline-card .card-time {
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.timeline-card .card-name { font-weight: 500; }
+
+.timeline-card .card-route {
+  color: var(--gray-500);
+  font-size: 0.75rem;
+}
+
+/* Popover */
+.popover {
+  display: none;
+  position: fixed;
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  padding: 20px;
+  z-index: 200;
+  max-width: 360px;
+  width: 90vw;
+  font-size: 0.85rem;
+  border: 1px solid var(--gray-200);
+}
+
+.popover.visible { display: block; }
+
+.popover h3 {
+  font-size: 1rem;
+  margin-bottom: 12px;
+  color: var(--gray-900);
+}
+
+.popover-section {
+  margin-bottom: 12px;
+}
+
+.popover-section h4 {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gray-400);
+  margin-bottom: 4px;
+}
+
+.popover-leg {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+
+.popover-leg:last-child { border-bottom: none; }
+
+.popover-close {
+  position: absolute;
+  top: 8px; right: 12px;
+  background: none; border: none;
+  font-size: 1.2rem; color: var(--gray-400);
+  cursor: pointer;
+}
+
+/* List View */
+.list-day-group { margin-bottom: 24px; }
+
+.list-day-header {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gray-700);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--gray-200);
+}
+
+.list-section-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  margin: 12px 0 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.list-section-label.arriving { color: var(--green); }
+.list-section-label.departing { color: var(--amber); }
+
+.list-entry {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.list-entry-summary {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.list-entry-summary:hover { background: var(--gray-50); }
+
+.list-entry-name { font-weight: 600; }
+
+.list-entry-route {
+  color: var(--gray-500);
+  font-size: 0.85rem;
+}
+
+.list-entry-time {
+  font-size: 0.85rem;
+  color: var(--gray-600);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.list-entry-details {
+  display: none;
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--gray-100);
+  font-size: 0.85rem;
+}
+
+.list-entry-details.expanded { display: block; }
+
+.detail-group { margin-top: 12px; }
+
+.detail-group h4 {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gray-400);
+  margin-bottom: 4px;
+}
+
+/* My Info Form */
+.form-card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.form-card h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--gray-800);
+}
+
+.form-row {
+  margin-bottom: 16px;
+}
+
+.form-row label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gray-600);
+  margin-bottom: 4px;
+}
+
+.form-row input, .form-row select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.form-row input:focus, .form-row select:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.flight-group {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--gray-50);
+}
+
+.flight-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.flight-group-title {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.leg-group {
+  border: 1px solid var(--gray-200);
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: white;
+}
+
+.leg-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.leg-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--gray-500);
+}
+
+.direction-toggle {
+  display: flex;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.direction-toggle button {
+  padding: 6px 16px;
+  border: none;
+  background: white;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.direction-toggle button.active-arriving {
+  background: var(--green);
+  color: white;
+}
+
+.direction-toggle button.active-departing {
+  background: var(--amber);
+  color: white;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: white;
+}
+
+.btn-primary:hover { background: #1d4ed8; }
+
+.btn-secondary {
+  background: white;
+  color: var(--gray-700);
+  border: 1px solid var(--gray-300);
+}
+
+.btn-secondary:hover { background: var(--gray-50); }
+
+.btn-danger {
+  background: white;
+  color: #dc2626;
+  border: 1px solid #fca5a5;
+}
+
+.btn-danger:hover { background: #fef2f2; }
+
+.btn-sm { padding: 4px 10px; font-size: 0.75rem; }
+
+.btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.timezone-note {
+  font-size: 0.75rem;
+  color: var(--gray-400);
+  font-style: italic;
+  margin-bottom: 12px;
+}
+
+/* Members list in My Info tab */
+.members-list { margin-top: 24px; }
+
+.member-card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.member-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.member-card-name {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.member-card-info {
+  font-size: 0.825rem;
+  color: var(--gray-600);
+  line-height: 1.6;
+}
+
+/* Empty / Loading states */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-400);
+}
+
+.empty-state .empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+  font-size: 0.9rem;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-400);
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--gray-800);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  box-shadow: var(--shadow-md);
+  z-index: 300;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.3s;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive */
+@media (min-width: 768px) {
+  .timeline-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .timeline-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tabs {
+    padding: 0 12px;
+  }
+
+  .tab-btn {
+    padding: 10px 12px;
+    font-size: 0.8rem;
+  }
+
+  .tab-content {
+    padding: 16px;
+  }
+
+  .popover {
+    left: 5vw !important;
+    right: 5vw !important;
+    top: 50% !important;
+    transform: translateY(-50%);
+    max-width: none;
+    width: auto;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Password Gate -->
+<div id="password-gate">
+  <div class="gate-card">
+    <h1>Product Summit 2026</h1>
+    <p class="subtitle">Travel Coordination Tracker</p>
+    <form id="gate-form">
+      <input type="password" id="gate-input" placeholder="Enter team password" autocomplete="off" autofocus>
+      <button type="submit">Enter</button>
+      <p class="gate-error" id="gate-error">Incorrect password. Try again.</p>
+    </form>
+  </div>
+</div>
+
+<!-- App -->
+<div id="app">
+  <header class="app-header">
+    <h1>Product Summit 2026</h1>
+    <span class="subtitle">Travel Tracker</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="timeline">Timeline</button>
+    <button class="tab-btn" data-tab="list">Arrivals &amp; Departures</button>
+    <button class="tab-btn" data-tab="myinfo">My Info</button>
+  </nav>
+
+  <!-- Timeline Tab -->
+  <div id="tab-timeline" class="tab-content active">
+    <div id="timeline-loading" class="loading-state">Loading travel data...</div>
+    <div id="timeline-empty" class="empty-state" style="display:none">
+      <div class="empty-icon">&#9992;</div>
+      <p>No travel info yet.<br>Go to <strong>My Info</strong> to add your details.</p>
+    </div>
+    <div class="timeline-wrapper">
+      <div id="timeline-grid" class="timeline-grid"></div>
+    </div>
+  </div>
+
+  <!-- List Tab -->
+  <div id="tab-list" class="tab-content">
+    <div id="list-loading" class="loading-state">Loading travel data...</div>
+    <div id="list-empty" class="empty-state" style="display:none">
+      <div class="empty-icon">&#9992;</div>
+      <p>No travel info yet.<br>Go to <strong>My Info</strong> to add your details.</p>
+    </div>
+    <div id="list-container"></div>
+  </div>
+
+  <!-- My Info Tab -->
+  <div id="tab-myinfo" class="tab-content">
+    <form id="member-form">
+      <div class="form-card">
+        <h2>Your Info</h2>
+        <div class="form-row">
+          <label for="member-name">Full Name</label>
+          <input type="text" id="member-name" required placeholder="e.g. Alice Chen">
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2>Flights</h2>
+        <p class="timezone-note">Enter all times in local airport time.</p>
+        <div id="flights-container"></div>
+        <button type="button" class="btn btn-secondary" id="add-flight-btn">+ Add Flight</button>
+      </div>
+
+      <div class="form-card">
+        <h2>Before Summit Hotel</h2>
+        <p class="timezone-note">If you're arriving early and staying somewhere before the summit.</p>
+        <div class="form-row">
+          <label for="pre-hotel-name">Hotel Name</label>
+          <input type="text" id="pre-hotel-name" placeholder="e.g. Airport Hilton">
+        </div>
+        <div class="form-row">
+          <label for="pre-hotel-address">Address</label>
+          <input type="text" id="pre-hotel-address" placeholder="123 Main St, City">
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="pre-hotel-checkin">Check-in</label>
+            <input type="date" id="pre-hotel-checkin">
+          </div>
+          <div class="form-row">
+            <label for="pre-hotel-checkout">Check-out</label>
+            <input type="date" id="pre-hotel-checkout">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="pre-hotel-confirmation">Confirmation #</label>
+          <input type="text" id="pre-hotel-confirmation" placeholder="Optional">
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2>Summit Hotel</h2>
+        <div class="form-row">
+          <label for="hotel-name">Hotel Name</label>
+          <input type="text" id="hotel-name" placeholder="e.g. Marriott Downtown">
+        </div>
+        <div class="form-row">
+          <label for="hotel-address">Address</label>
+          <input type="text" id="hotel-address" placeholder="123 Main St, City">
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="hotel-checkin">Check-in</label>
+            <input type="date" id="hotel-checkin">
+          </div>
+          <div class="form-row">
+            <label for="hotel-checkout">Check-out</label>
+            <input type="date" id="hotel-checkout">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="hotel-confirmation">Confirmation #</label>
+          <input type="text" id="hotel-confirmation" placeholder="Optional">
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2>After Summit Hotel</h2>
+        <p class="timezone-note">If you're staying somewhere after the summit before heading home.</p>
+        <div class="form-row">
+          <label for="post-hotel-name">Hotel Name</label>
+          <input type="text" id="post-hotel-name" placeholder="e.g. Downtown Inn">
+        </div>
+        <div class="form-row">
+          <label for="post-hotel-address">Address</label>
+          <input type="text" id="post-hotel-address" placeholder="456 Oak Ave, City">
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="post-hotel-checkin">Check-in</label>
+            <input type="date" id="post-hotel-checkin">
+          </div>
+          <div class="form-row">
+            <label for="post-hotel-checkout">Check-out</label>
+            <input type="date" id="post-hotel-checkout">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="post-hotel-confirmation">Confirmation #</label>
+          <input type="text" id="post-hotel-confirmation" placeholder="Optional">
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2>Emergency Contact</h2>
+        <div class="form-row">
+          <label for="ec-name">Contact Name</label>
+          <input type="text" id="ec-name" placeholder="e.g. Bob Chen">
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="ec-phone">Phone</label>
+            <input type="tel" id="ec-phone" placeholder="e.g. (555) 123-4567">
+          </div>
+          <div class="form-row">
+            <label for="ec-relationship">Relationship</label>
+            <input type="text" id="ec-relationship" placeholder="e.g. Spouse">
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button type="submit" class="btn btn-primary">Save My Info</button>
+        <button type="button" class="btn btn-danger" id="delete-my-info-btn" style="display:none">Delete My Info</button>
+      </div>
+    </form>
+
+    <div class="members-list">
+      <h2 style="margin-bottom:12px;font-size:1rem;font-weight:700;color:var(--gray-700);">Team Members</h2>
+      <div id="members-container"></div>
+    </div>
+  </div>
+
+  <!-- Popover -->
+  <div id="popover" class="popover">
+    <button class="popover-close" id="popover-close">&times;</button>
+    <div id="popover-content"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+// ============================================================
+// CONFIGURATION — Fill these in with your Firebase project info
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDt-EC84TDrFnhibqLcm7SGxDszb9YepIw",
+  authDomain: "product-summit-2026.firebaseapp.com",
+  databaseURL: "https://product-summit-2026-default-rtdb.firebaseio.com",
+  projectId: "product-summit-2026",
+  storageBucket: "product-summit-2026.firebasestorage.app",
+  messagingSenderId: "220073936048",
+  appId: "1:220073936048:web:81e109af835df3d4c5e775"
+};
+
+// SHA-256 hash of the team password.
+// Generate with: echo -n "yourpassword" | shasum -a 256
+const PASSWORD_HASH = "b030874bb571318491614fc6eaded526837b8d0eeb3364f3c7ac8f7a549b3237";
+
+// ============================================================
+// Password Gate
+// ============================================================
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf))
+    .map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+const gate = document.getElementById("password-gate");
+const app = document.getElementById("app");
+
+if (sessionStorage.getItem("summit-auth")) {
+  gate.style.display = "none";
+  app.style.display = "block";
+  initApp();
+} else {
+  document.getElementById("gate-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pw = document.getElementById("gate-input").value;
+    const hash = await sha256(pw);
+    if (hash === PASSWORD_HASH) {
+      sessionStorage.setItem("summit-auth", "1");
+      gate.style.display = "none";
+      app.style.display = "block";
+      initApp();
+    } else {
+      document.getElementById("gate-error").style.display = "block";
+      document.getElementById("gate-input").value = "";
+      document.getElementById("gate-input").focus();
+    }
+  });
+}
+
+// ============================================================
+// App Init
+// ============================================================
+let db;
+let membersRef;
+let allMembers = {};
+let myMemberId = localStorage.getItem("summit-member-id");
+
+function initApp() {
+  firebase.initializeApp(firebaseConfig);
+  firebase.auth().signInAnonymously().catch(err => {
+    console.error("Auth error:", err);
+  });
+
+  db = firebase.database();
+  membersRef = db.ref("members");
+
+  setupTabs();
+  setupForm();
+  setupPopover();
+  listenForData();
+}
+
+// ============================================================
+// Tabs
+// ============================================================
+function setupTabs() {
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+}
+
+// ============================================================
+// Firebase Listener
+// ============================================================
+function listenForData() {
+  membersRef.on("value", (snapshot) => {
+    allMembers = snapshot.val() || {};
+    renderTimeline();
+    renderList();
+    renderMembersList();
+    hideLoading();
+  });
+}
+
+function hideLoading() {
+  document.getElementById("timeline-loading").style.display = "none";
+  document.getElementById("list-loading").style.display = "none";
+}
+
+// ============================================================
+// Data Helpers
+// ============================================================
+function getAllEvents() {
+  const events = [];
+  for (const [id, member] of Object.entries(allMembers)) {
+    if (!member.flights) continue;
+    for (const [fid, flight] of Object.entries(member.flights)) {
+      // Use first leg's departure or last leg's arrival for the event time
+      const legs = [];
+      if (flight.legs) {
+        for (const [lid, leg] of Object.entries(flight.legs)) {
+          legs.push({ ...leg, legId: lid });
+        }
+        legs.sort((a, b) => (a.legOrder || 0) - (b.legOrder || 0));
+      }
+      if (legs.length === 0) continue;
+
+      const direction = flight.direction || "arriving";
+      let eventTime, eventAirport, routeSummary;
+
+      if (direction === "arriving") {
+        const last = legs[legs.length - 1];
+        eventTime = last.arrivalTime;
+        eventAirport = last.arrivalAirport;
+        routeSummary = legs.map(l => l.departureAirport).concat([legs[legs.length-1].arrivalAirport])
+          .filter(Boolean).join(" → ");
+      } else {
+        const first = legs[0];
+        eventTime = first.departureTime;
+        eventAirport = first.departureAirport;
+        routeSummary = legs.map(l => l.departureAirport).concat([legs[legs.length-1].arrivalAirport])
+          .filter(Boolean).join(" → ");
+      }
+
+      events.push({
+        memberId: id,
+        memberName: member.name,
+        direction,
+        eventTime,
+        eventAirport,
+        routeSummary,
+        legs,
+        preHotel: member.preHotel || null,
+        hotel: member.hotel || null,
+        postHotel: member.postHotel || null,
+        emergencyContact: member.emergencyContact || null
+      });
+    }
+  }
+  events.sort((a, b) => (a.eventTime || "").localeCompare(b.eventTime || ""));
+  return events;
+}
+
+function groupByDate(events) {
+  const groups = {};
+  for (const ev of events) {
+    if (!ev.eventTime) continue;
+    const date = ev.eventTime.split("T")[0];
+    if (!groups[date]) groups[date] = [];
+    groups[date].push(ev);
+  }
+  return groups;
+}
+
+function formatTime(dt) {
+  if (!dt) return "";
+  const d = new Date(dt);
+  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+}
+
+function formatDateLong(dateStr) {
+  if (!dateStr) return "";
+  const d = new Date(dateStr + "T00:00:00");
+  return d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+}
+
+// ============================================================
+// Timeline Rendering
+// ============================================================
+function renderTimeline() {
+  const events = getAllEvents();
+  const grid = document.getElementById("timeline-grid");
+  const empty = document.getElementById("timeline-empty");
+
+  if (events.length === 0) {
+    grid.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  const grouped = groupByDate(events);
+  const dates = Object.keys(grouped).sort();
+
+  grid.innerHTML = dates.map(date => {
+    const dayEvents = grouped[date];
+    const arriving = dayEvents.filter(e => e.direction === "arriving");
+    const departing = dayEvents.filter(e => e.direction === "departing");
+    const all = [...arriving, ...departing];
+
+    return `<div class="timeline-day">
+      <div class="timeline-day-header">
+        ${formatDate(date)}
+        <div class="day-name">${arriving.length} arriving, ${departing.length} departing</div>
+      </div>
+      <div class="timeline-events">
+        ${all.map(ev => `
+          <div class="timeline-card ${ev.direction}"
+               data-member-id="${ev.memberId}"
+               data-event='${escapeAttr(JSON.stringify(ev))}'>
+            <div class="card-time">${formatTime(ev.eventTime)}</div>
+            <div class="card-name">${esc(ev.memberName)}</div>
+            <div class="card-route">${esc(ev.routeSummary)}</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ============================================================
+// List Rendering
+// ============================================================
+function renderList() {
+  const events = getAllEvents();
+  const container = document.getElementById("list-container");
+  const empty = document.getElementById("list-empty");
+
+  if (events.length === 0) {
+    container.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  const grouped = groupByDate(events);
+  const dates = Object.keys(grouped).sort();
+
+  container.innerHTML = dates.map(date => {
+    const dayEvents = grouped[date];
+    const arriving = dayEvents.filter(e => e.direction === "arriving");
+    const departing = dayEvents.filter(e => e.direction === "departing");
+
+    let html = `<div class="list-day-group">
+      <div class="list-day-header">${formatDateLong(date)}</div>`;
+
+    if (arriving.length > 0) {
+      html += `<div class="list-section-label arriving">&#9650; Arriving</div>`;
+      html += arriving.map(ev => renderListEntry(ev)).join("");
+    }
+    if (departing.length > 0) {
+      html += `<div class="list-section-label departing">&#9660; Departing</div>`;
+      html += departing.map(ev => renderListEntry(ev)).join("");
+    }
+
+    html += `</div>`;
+    return html;
+  }).join("");
+
+  container.querySelectorAll(".list-entry-summary").forEach(el => {
+    el.addEventListener("click", () => {
+      el.nextElementSibling.classList.toggle("expanded");
+    });
+  });
+}
+
+function renderListEntry(ev) {
+  const legsHtml = ev.legs.map(leg => `
+    <div style="margin:4px 0;">
+      <strong>${esc(leg.airline || "")} ${esc(leg.flightNumber || "")}</strong><br>
+      ${esc(leg.departureAirport || "?")} ${formatTime(leg.departureTime)} → ${esc(leg.arrivalAirport || "?")} ${formatTime(leg.arrivalTime)}
+    </div>
+  `).join("");
+
+  let hotelHtml = "";
+  if (ev.hotel && ev.hotel.name) {
+    hotelHtml = `<div class="detail-group">
+      <h4>Hotel</h4>
+      <div><strong>${esc(ev.hotel.name)}</strong></div>
+      ${ev.hotel.address ? `<div>${esc(ev.hotel.address)}</div>` : ""}
+      ${ev.hotel.checkIn || ev.hotel.checkOut ? `<div>${formatDate(ev.hotel.checkIn)} — ${formatDate(ev.hotel.checkOut)}</div>` : ""}
+      ${ev.hotel.confirmationNumber ? `<div>Confirmation: ${esc(ev.hotel.confirmationNumber)}</div>` : ""}
+    </div>`;
+  }
+
+  let ecHtml = "";
+  if (ev.emergencyContact && ev.emergencyContact.name) {
+    ecHtml = `<div class="detail-group">
+      <h4>Emergency Contact</h4>
+      <div>${esc(ev.emergencyContact.name)}${ev.emergencyContact.relationship ? ` (${esc(ev.emergencyContact.relationship)})` : ""}</div>
+      ${ev.emergencyContact.phone ? `<div>${esc(ev.emergencyContact.phone)}</div>` : ""}
+    </div>`;
+  }
+
+  return `<div class="list-entry">
+    <div class="list-entry-summary">
+      <div>
+        <div class="list-entry-name">${esc(ev.memberName)}</div>
+        <div class="list-entry-route">${esc(ev.routeSummary)}</div>
+      </div>
+      <div class="list-entry-time">${formatTime(ev.eventTime)}</div>
+    </div>
+    <div class="list-entry-details">
+      <div class="detail-group">
+        <h4>Flight Details</h4>
+        ${legsHtml}
+      </div>
+      ${hotelHtml}
+      ${ecHtml}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// Popover
+// ============================================================
+function setupPopover() {
+  const popover = document.getElementById("popover");
+
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest(".timeline-card");
+    if (card) {
+      const ev = JSON.parse(card.dataset.event);
+      showPopover(ev, card);
+      return;
+    }
+    if (!e.target.closest("#popover")) {
+      popover.classList.remove("visible");
+    }
+  });
+
+  document.getElementById("popover-close").addEventListener("click", () => {
+    popover.classList.remove("visible");
+  });
+}
+
+function showPopover(ev, anchorEl) {
+  const popover = document.getElementById("popover");
+  const content = document.getElementById("popover-content");
+
+  const legsHtml = ev.legs.map(leg => `
+    <div class="popover-leg">
+      <strong>${esc(leg.airline || "")} ${esc(leg.flightNumber || "")}</strong><br>
+      ${esc(leg.departureAirport || "?")} ${formatTime(leg.departureTime)} → ${esc(leg.arrivalAirport || "?")} ${formatTime(leg.arrivalTime)}
+    </div>
+  `).join("");
+
+  let hotelHtml = "";
+  if (ev.hotel && ev.hotel.name) {
+    hotelHtml = `<div class="popover-section">
+      <h4>Hotel</h4>
+      <div><strong>${esc(ev.hotel.name)}</strong></div>
+      ${ev.hotel.address ? `<div>${esc(ev.hotel.address)}</div>` : ""}
+      ${ev.hotel.checkIn || ev.hotel.checkOut ? `<div>${formatDate(ev.hotel.checkIn)} — ${formatDate(ev.hotel.checkOut)}</div>` : ""}
+    </div>`;
+  }
+
+  content.innerHTML = `
+    <h3>${esc(ev.memberName)}</h3>
+    <div class="popover-section">
+      <h4>${ev.direction === "arriving" ? "Arrival" : "Departure"} Itinerary</h4>
+      ${legsHtml}
+    </div>
+    ${hotelHtml}
+  `;
+
+  popover.classList.add("visible");
+
+  // Position near the card
+  const rect = anchorEl.getBoundingClientRect();
+  const pw = popover.offsetWidth;
+  let left = rect.right + 8;
+  let top = rect.top;
+
+  if (left + pw > window.innerWidth - 16) {
+    left = rect.left - pw - 8;
+  }
+  if (left < 8) left = 8;
+  if (top + popover.offsetHeight > window.innerHeight - 16) {
+    top = window.innerHeight - popover.offsetHeight - 16;
+  }
+  if (top < 8) top = 8;
+
+  popover.style.left = left + "px";
+  popover.style.top = top + "px";
+}
+
+// ============================================================
+// Form — My Info
+// ============================================================
+let flightCounter = 0;
+
+function setupForm() {
+  document.getElementById("add-flight-btn").addEventListener("click", () => addFlightGroup());
+  document.getElementById("member-form").addEventListener("submit", saveMemberInfo);
+  document.getElementById("delete-my-info-btn").addEventListener("click", deleteMyInfo);
+
+  // Load existing data if we have a member ID
+  if (myMemberId) {
+    loadMyInfo();
+  } else {
+    // Start with one flight group
+    addFlightGroup();
+  }
+}
+
+function addFlightGroup(data) {
+  flightCounter++;
+  const fid = "flight-" + flightCounter;
+  const container = document.getElementById("flights-container");
+
+  const div = document.createElement("div");
+  div.className = "flight-group";
+  div.dataset.flightId = fid;
+
+  const direction = (data && data.direction) || "arriving";
+
+  div.innerHTML = `
+    <div class="flight-group-header">
+      <span class="flight-group-title">Flight</span>
+      <div class="btn-group">
+        <div class="direction-toggle">
+          <button type="button" class="dir-btn ${direction === 'arriving' ? 'active-arriving' : ''}" data-dir="arriving">Arriving</button>
+          <button type="button" class="dir-btn ${direction === 'departing' ? 'active-departing' : ''}" data-dir="departing">Departing</button>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm remove-flight-btn">Remove</button>
+      </div>
+    </div>
+    <div class="legs-container"></div>
+    <button type="button" class="btn btn-secondary btn-sm add-leg-btn" style="margin-top:8px">+ Add Leg</button>
+  `;
+
+  // Direction toggle
+  div.querySelectorAll(".dir-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      div.querySelectorAll(".dir-btn").forEach(b => {
+        b.classList.remove("active-arriving", "active-departing");
+      });
+      btn.classList.add("active-" + btn.dataset.dir);
+    });
+  });
+
+  // Add leg
+  div.querySelector(".add-leg-btn").addEventListener("click", () => {
+    addLegToFlight(div);
+  });
+
+  // Remove flight
+  div.querySelector(".remove-flight-btn").addEventListener("click", () => {
+    div.remove();
+  });
+
+  container.appendChild(div);
+
+  // Add legs from data or one empty leg
+  if (data && data.legs) {
+    const legs = Object.values(data.legs).sort((a, b) => (a.legOrder || 0) - (b.legOrder || 0));
+    legs.forEach(leg => addLegToFlight(div, leg));
+  } else {
+    addLegToFlight(div);
+  }
+
+  return div;
+}
+
+let legCounter = 0;
+function addLegToFlight(flightDiv, data) {
+  legCounter++;
+  const legsContainer = flightDiv.querySelector(".legs-container");
+  const legNum = legsContainer.children.length + 1;
+
+  const div = document.createElement("div");
+  div.className = "leg-group";
+
+  div.innerHTML = `
+    <div class="leg-group-header">
+      <span class="leg-label">Leg ${legNum}</span>
+      ${legNum > 1 ? '<button type="button" class="btn btn-danger btn-sm remove-leg-btn">Remove</button>' : ''}
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Airline</label>
+        <input type="text" class="leg-airline" placeholder="e.g. United" value="${esc(data?.airline || '')}">
+      </div>
+      <div class="form-row">
+        <label>Flight #</label>
+        <input type="text" class="leg-flight-number" placeholder="e.g. UA 1234" value="${esc(data?.flightNumber || '')}">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>From</label>
+        <input type="text" class="leg-dep-airport" placeholder="e.g. SFO" maxlength="4" value="${esc(data?.departureAirport || '')}" style="text-transform:uppercase">
+      </div>
+      <div class="form-row">
+        <label>To</label>
+        <input type="text" class="leg-arr-airport" placeholder="e.g. ORD" maxlength="4" value="${esc(data?.arrivalAirport || '')}" style="text-transform:uppercase">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label>Departure Time</label>
+        <input type="datetime-local" class="leg-dep-time" value="${data?.departureTime || ''}">
+      </div>
+      <div class="form-row">
+        <label>Arrival Time</label>
+        <input type="datetime-local" class="leg-arr-time" value="${data?.arrivalTime || ''}">
+      </div>
+    </div>
+  `;
+
+  const removeBtn = div.querySelector(".remove-leg-btn");
+  if (removeBtn) {
+    removeBtn.addEventListener("click", () => {
+      div.remove();
+      // Re-number legs
+      flightDiv.querySelectorAll(".leg-group").forEach((lg, i) => {
+        lg.querySelector(".leg-label").textContent = "Leg " + (i + 1);
+      });
+    });
+  }
+
+  legsContainer.appendChild(div);
+}
+
+function collectFormData() {
+  const name = document.getElementById("member-name").value.trim();
+  if (!name) return null;
+
+  const flights = {};
+  document.querySelectorAll(".flight-group").forEach((fg, fi) => {
+    const activeDir = fg.querySelector(".dir-btn.active-arriving") ? "arriving" : "departing";
+    const legs = {};
+    fg.querySelectorAll(".leg-group").forEach((lg, li) => {
+      legs["leg" + li] = {
+        legOrder: li,
+        airline: lg.querySelector(".leg-airline").value.trim(),
+        flightNumber: lg.querySelector(".leg-flight-number").value.trim(),
+        departureAirport: lg.querySelector(".leg-dep-airport").value.trim().toUpperCase(),
+        arrivalAirport: lg.querySelector(".leg-arr-airport").value.trim().toUpperCase(),
+        departureTime: lg.querySelector(".leg-dep-time").value,
+        arrivalTime: lg.querySelector(".leg-arr-time").value,
+      };
+    });
+    flights["flight" + fi] = {
+      direction: activeDir,
+      legs
+    };
+  });
+
+  const preHotel = {
+    name: document.getElementById("pre-hotel-name").value.trim(),
+    address: document.getElementById("pre-hotel-address").value.trim(),
+    checkIn: document.getElementById("pre-hotel-checkin").value,
+    checkOut: document.getElementById("pre-hotel-checkout").value,
+    confirmationNumber: document.getElementById("pre-hotel-confirmation").value.trim(),
+  };
+
+  const hotel = {
+    name: document.getElementById("hotel-name").value.trim(),
+    address: document.getElementById("hotel-address").value.trim(),
+    checkIn: document.getElementById("hotel-checkin").value,
+    checkOut: document.getElementById("hotel-checkout").value,
+    confirmationNumber: document.getElementById("hotel-confirmation").value.trim(),
+  };
+
+  const postHotel = {
+    name: document.getElementById("post-hotel-name").value.trim(),
+    address: document.getElementById("post-hotel-address").value.trim(),
+    checkIn: document.getElementById("post-hotel-checkin").value,
+    checkOut: document.getElementById("post-hotel-checkout").value,
+    confirmationNumber: document.getElementById("post-hotel-confirmation").value.trim(),
+  };
+
+  const emergencyContact = {
+    name: document.getElementById("ec-name").value.trim(),
+    phone: document.getElementById("ec-phone").value.trim(),
+    relationship: document.getElementById("ec-relationship").value.trim(),
+  };
+
+  return {
+    name,
+    flights,
+    preHotel,
+    hotel,
+    postHotel,
+    emergencyContact,
+    updatedAt: firebase.database.ServerValue.TIMESTAMP
+  };
+}
+
+async function saveMemberInfo(e) {
+  e.preventDefault();
+  const data = collectFormData();
+  if (!data) {
+    showToast("Please enter your name.");
+    return;
+  }
+
+  try {
+    if (myMemberId && allMembers[myMemberId]) {
+      await membersRef.child(myMemberId).set(data);
+    } else {
+      const ref = await membersRef.push(data);
+      myMemberId = ref.key;
+      localStorage.setItem("summit-member-id", myMemberId);
+    }
+    document.getElementById("delete-my-info-btn").style.display = "";
+    showToast("Saved!");
+  } catch (err) {
+    console.error("Save error:", err);
+    showToast("Error saving. Check console.");
+  }
+}
+
+function loadMyInfo() {
+  membersRef.child(myMemberId).once("value", (snap) => {
+    const data = snap.val();
+    if (!data) {
+      myMemberId = null;
+      localStorage.removeItem("summit-member-id");
+      addFlightGroup();
+      return;
+    }
+
+    document.getElementById("member-name").value = data.name || "";
+    document.getElementById("delete-my-info-btn").style.display = "";
+
+    // Flights
+    const container = document.getElementById("flights-container");
+    container.innerHTML = "";
+    if (data.flights) {
+      for (const flight of Object.values(data.flights)) {
+        addFlightGroup(flight);
+      }
+    } else {
+      addFlightGroup();
+    }
+
+    // Pre-summit hotel
+    if (data.preHotel) {
+      document.getElementById("pre-hotel-name").value = data.preHotel.name || "";
+      document.getElementById("pre-hotel-address").value = data.preHotel.address || "";
+      document.getElementById("pre-hotel-checkin").value = data.preHotel.checkIn || "";
+      document.getElementById("pre-hotel-checkout").value = data.preHotel.checkOut || "";
+      document.getElementById("pre-hotel-confirmation").value = data.preHotel.confirmationNumber || "";
+    }
+
+    // Summit hotel
+    if (data.hotel) {
+      document.getElementById("hotel-name").value = data.hotel.name || "";
+      document.getElementById("hotel-address").value = data.hotel.address || "";
+      document.getElementById("hotel-checkin").value = data.hotel.checkIn || "";
+      document.getElementById("hotel-checkout").value = data.hotel.checkOut || "";
+      document.getElementById("hotel-confirmation").value = data.hotel.confirmationNumber || "";
+    }
+
+    // Post-summit hotel
+    if (data.postHotel) {
+      document.getElementById("post-hotel-name").value = data.postHotel.name || "";
+      document.getElementById("post-hotel-address").value = data.postHotel.address || "";
+      document.getElementById("post-hotel-checkin").value = data.postHotel.checkIn || "";
+      document.getElementById("post-hotel-checkout").value = data.postHotel.checkOut || "";
+      document.getElementById("post-hotel-confirmation").value = data.postHotel.confirmationNumber || "";
+    }
+
+    // Emergency contact
+    if (data.emergencyContact) {
+      document.getElementById("ec-name").value = data.emergencyContact.name || "";
+      document.getElementById("ec-phone").value = data.emergencyContact.phone || "";
+      document.getElementById("ec-relationship").value = data.emergencyContact.relationship || "";
+    }
+  });
+}
+
+async function deleteMyInfo() {
+  if (!myMemberId) return;
+  if (!confirm("Delete your travel info? This cannot be undone.")) return;
+
+  try {
+    await membersRef.child(myMemberId).remove();
+    myMemberId = null;
+    localStorage.removeItem("summit-member-id");
+
+    // Reset form
+    document.getElementById("member-form").reset();
+    document.getElementById("flights-container").innerHTML = "";
+    addFlightGroup();
+    document.getElementById("delete-my-info-btn").style.display = "none";
+    showToast("Deleted.");
+  } catch (err) {
+    console.error("Delete error:", err);
+    showToast("Error deleting. Check console.");
+  }
+}
+
+// ============================================================
+// Members List (in My Info tab)
+// ============================================================
+function renderMembersList() {
+  const container = document.getElementById("members-container");
+  const entries = Object.entries(allMembers);
+
+  if (entries.length === 0) {
+    container.innerHTML = '<p style="color:var(--gray-400);font-size:0.85rem;">No team members yet.</p>';
+    return;
+  }
+
+  container.innerHTML = entries.map(([id, m]) => {
+    let flightSummary = "";
+    if (m.flights) {
+      const summaries = Object.values(m.flights).map(f => {
+        const legs = f.legs ? Object.values(f.legs).sort((a,b) => (a.legOrder||0)-(b.legOrder||0)) : [];
+        if (legs.length === 0) return "";
+        const route = legs.map(l => l.departureAirport).concat([legs[legs.length-1].arrivalAirport]).filter(Boolean).join(" → ");
+        const arrow = f.direction === "arriving" ? "&#9650;" : "&#9660;";
+        return `${arrow} ${route}`;
+      }).filter(Boolean);
+      flightSummary = summaries.join("<br>");
+    }
+
+    let hotelInfo = "";
+    if (m.hotel && m.hotel.name) {
+      hotelInfo = `<br>Hotel: ${esc(m.hotel.name)}`;
+      if (m.hotel.checkIn && m.hotel.checkOut) {
+        hotelInfo += ` (${formatDate(m.hotel.checkIn)} — ${formatDate(m.hotel.checkOut)})`;
+      }
+    }
+
+    const isMe = id === myMemberId;
+
+    return `<div class="member-card">
+      <div class="member-card-header">
+        <span class="member-card-name">${esc(m.name || "Unknown")}${isMe ? ' <span style="color:var(--blue);font-size:0.75rem;">(you)</span>' : ''}</span>
+        ${!isMe ? `<button class="btn btn-secondary btn-sm edit-member-btn" data-id="${id}">Edit</button>` : ''}
+      </div>
+      <div class="member-card-info">
+        ${flightSummary || '<span style="color:var(--gray-400)">No flights</span>'}
+        ${hotelInfo}
+      </div>
+    </div>`;
+  }).join("");
+
+  // Edit buttons (trust-based editing)
+  container.querySelectorAll(".edit-member-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      myMemberId = id;
+      localStorage.setItem("summit-member-id", id);
+      loadMyInfo();
+      showToast("Editing " + (allMembers[id]?.name || "member") + "'s info.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
+// ============================================================
+// Utilities
+// ============================================================
+function esc(str) {
+  const d = document.createElement("div");
+  d.textContent = str || "";
+  return d.innerHTML;
+}
+
+function escapeAttr(str) {
+  return str.replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("visible");
+  setTimeout(() => t.classList.remove("visible"), 2500);
+}
+</script>
+</body>
+</html>
