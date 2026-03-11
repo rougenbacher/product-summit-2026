@@ -1108,7 +1108,6 @@ function renderListEntry(ev) {
 
   let hotelHtml = "";
   hotelHtml += renderHotelDetail(ev.preHotel, "Before Summit Hotel");
-  hotelHtml += renderHotelDetail(ev.hotel, "Summit Hotel");
   hotelHtml += renderHotelDetail(ev.postHotel, "After Summit Hotel");
 
   let ecHtml = "";
@@ -1175,7 +1174,6 @@ function showPopover(ev, anchorEl) {
 
   let hotelHtml = "";
   hotelHtml += renderHotelPopover(ev.preHotel, "Before Summit");
-  hotelHtml += renderHotelPopover(ev.hotel, "Summit Hotel");
   hotelHtml += renderHotelPopover(ev.postHotel, "After Summit");
 
   content.innerHTML = `
@@ -1545,7 +1543,6 @@ function renderMembersList() {
     let hotelInfo = "";
     const hotels = [
       { data: m.preHotel, label: "Pre" },
-      { data: m.hotel, label: "Hotel" },
       { data: m.postHotel, label: "Post" },
     ];
     for (const h of hotels) {
